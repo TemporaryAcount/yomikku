@@ -16,8 +16,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import eu.kanade.core.preference.PreferenceMutableState
-import eu.kanade.presentation.yomikku.YomikkuSpotlightItem
-import eu.kanade.presentation.yomikku.YomikkuSpotlightPager
 import eu.kanade.tachiyomi.ui.library.LibraryItem
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -86,26 +84,6 @@ fun LibraryContent(
                         pagerState.animateScrollToPage(it)
                     }
                 },
-            )
-        }
-
-        val spotlightItems = remember(categories, pagerState.currentPage, getItemsForCategory) {
-            categories.getOrNull(pagerState.currentPage)
-                ?.let(getItemsForCategory)
-                ?.take(5)
-                ?.map { item ->
-                    YomikkuSpotlightItem(
-                        id = item.libraryManga.manga.id,
-                        title = item.libraryManga.manga.title,
-                        subtitle = item.libraryManga.manga.author.orEmpty(),
-                    )
-                }
-                .orEmpty()
-        }
-        if (spotlightItems.isNotEmpty()) {
-            YomikkuSpotlightPager(
-                items = spotlightItems,
-                onItemClick = { onClickManga(it.id) },
             )
         }
 
