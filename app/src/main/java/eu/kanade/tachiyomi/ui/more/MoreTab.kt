@@ -3,15 +3,19 @@ package eu.kanade.tachiyomi.ui.more
 import androidx.compose.animation.graphics.res.animatedVectorResource
 import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.rememberScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
+import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.navigator.currentOrThrow
@@ -26,6 +30,13 @@ import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.connections.discord.DiscordRPCService
 import eu.kanade.tachiyomi.data.connections.discord.DiscordScreen
 import eu.kanade.tachiyomi.data.download.DownloadManager
+import eu.kanade.tachiyomi.ui.browse.BulkFavoriteScreenModel
+import eu.kanade.tachiyomi.ui.browse.extension.ExtensionsScreenModel
+import eu.kanade.tachiyomi.ui.browse.extension.extensionsTab
+import eu.kanade.tachiyomi.ui.browse.feed.FeedScreenModel
+import eu.kanade.tachiyomi.ui.browse.feed.feedTab
+import eu.kanade.tachiyomi.ui.browse.migration.sources.migrateSourceTab
+import eu.kanade.tachiyomi.ui.browse.source.sourcesTab
 import eu.kanade.tachiyomi.ui.category.CategoryScreen
 import eu.kanade.tachiyomi.ui.download.DownloadQueueScreen
 import eu.kanade.tachiyomi.ui.history.HistoryTab
@@ -95,6 +106,10 @@ data object MoreTab : Tab {
             // KMK -->
             onClickLibraryUpdateErrors = { navigator.push(LibraryUpdateErrorScreen()) },
             // KMK <--
+            onClickSources = { navigator.push(MoreSourcesScreen) },
+            onClickExtensions = { navigator.push(MoreExtensionsScreen) },
+            onClickFeed = { navigator.push(MoreFeedScreen) },
+            onClickMigrate = { navigator.push(MoreMigrateScreen) },
         )
 
         // AM (DISCORD) -->
@@ -104,6 +119,45 @@ data object MoreTab : Tab {
             }
         }
         // <-- AM (DISCORD)
+    }
+}
+
+private object MoreSourcesScreen : Screen {
+    @Composable
+    override fun Content() {
+        val tab = sourcesTab()
+        val snackbarHostState = remember { SnackbarHostState() }
+        tab.content(PaddingValues(), snackbarHostState)
+    }
+}
+
+private object MoreExtensionsScreen : Screen {
+    @Composable
+    override fun Content() {
+        val screenModel = rememberScreenModel { ExtensionsScreenModel() }
+        val tab = extensionsTab(screenModel)
+        val snackbarHostState = remember { SnackbarHostState() }
+        tab.content(PaddingValues(), snackbarHostState)
+    }
+}
+
+private object MoreFeedScreen : Screen {
+    @Composable
+    override fun Content() {
+        val feedScreenModel = rememberScreenModel { FeedScreenModel() }
+        val bulkFavoriteScreenModel = rememberScreenModel { BulkFavoriteScreenModel() }
+        val tab = feedTab(feedScreenModel, bulkFavoriteScreenModel)
+        val snackbarHostState = remember { SnackbarHostState() }
+        tab.content(PaddingValues(), snackbarHostState)
+    }
+}
+
+private object MoreMigrateScreen : Screen {
+    @Composable
+    override fun Content() {
+        val tab = migrateSourceTab()
+        val snackbarHostState = remember { SnackbarHostState() }
+        tab.content(PaddingValues(), snackbarHostState)
     }
 }
 

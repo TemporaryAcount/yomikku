@@ -16,13 +16,17 @@ import androidx.compose.material.icons.automirrored.outlined.Label
 import androidx.compose.material.icons.automirrored.outlined.PlaylistAdd
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.CloudOff
+import androidx.compose.material.icons.outlined.Explore
+import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.GetApp
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material.icons.outlined.QueryStats
+import androidx.compose.material.icons.outlined.RssFeed
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Storage
+import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -80,6 +84,10 @@ fun MoreScreen(
     // KMK -->
     onClickLibraryUpdateErrors: () -> Unit,
     // KMK <--
+    onClickSources: () -> Unit = {},
+    onClickExtensions: () -> Unit = {},
+    onClickFeed: () -> Unit = {},
+    onClickMigrate: () -> Unit = {},
 ) {
     val uriHandler = LocalUriHandler.current
     // SY -->
@@ -214,6 +222,37 @@ fun MoreScreen(
                 }
             }
             // SY <--
+
+            item { HorizontalDivider() }
+
+            item {
+                TextPreferenceWidget(
+                    title = "Sources",
+                    icon = Icons.Outlined.Explore,
+                    onPreferenceClick = onClickSources,
+                )
+            }
+            item {
+                TextPreferenceWidget(
+                    title = "Extensions",
+                    icon = Icons.Outlined.Extension,
+                    onPreferenceClick = onClickExtensions,
+                )
+            }
+            item {
+                TextPreferenceWidget(
+                    title = "Feed",
+                    icon = Icons.Outlined.RssFeed,
+                    onPreferenceClick = onClickFeed,
+                )
+            }
+            item {
+                TextPreferenceWidget(
+                    title = "Migrate",
+                    icon = Icons.Outlined.SwapHoriz,
+                    onPreferenceClick = onClickMigrate,
+                )
+            }
 
             item { HorizontalDivider() }
 
