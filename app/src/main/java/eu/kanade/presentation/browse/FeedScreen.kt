@@ -211,7 +211,7 @@ fun FeedAddDialog(
         text = {
             Column {
                 SourcesSearchBox(
-                    queryString = query,
+                    searchQuery = query,
                     onChangeSearchQuery = { query = it ?: "" },
                 )
                 Column(Modifier.verticalScroll(rememberScrollState())) {
