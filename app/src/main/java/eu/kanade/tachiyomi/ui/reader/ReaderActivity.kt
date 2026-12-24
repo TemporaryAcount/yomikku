@@ -629,10 +629,13 @@ class ReaderActivity : BaseActivity() {
             ReaderPreferences.ColorFilterMode.getOrNull(colorOverlayMode)?.second
         }
 
+        val progress = (state.currentPage.toFloat() / state.totalPages.coerceAtLeast(1)).coerceIn(0f, 1f)
+
         ReaderContentOverlay(
             brightness = state.brightnessOverlayValue,
             color = colorOverlay.takeIf { colorOverlayEnabled },
             colorBlendMode = colorOverlayBlendMode,
+            progress = progress,
         )
 
         if (flashOnPageChange) {

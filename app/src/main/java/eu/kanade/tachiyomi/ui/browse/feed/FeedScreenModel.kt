@@ -140,6 +140,17 @@ open class FeedScreenModel(
         }
     }
 
+    fun openAddTypeDialog(sources: List<Source>) {
+        if (sources.isEmpty()) return
+        screenModelScope.launchIO {
+            mutableState.update { state ->
+                state.copy(
+                    dialog = Dialog.AddFeedType(sources.toImmutableList()),
+                )
+            }
+        }
+    }
+
     fun openAddSearchDialog(source: Source) {
         screenModelScope.launchIO {
             mutableState.update { state ->
@@ -205,6 +216,30 @@ open class FeedScreenModel(
 
     private suspend fun getSourceSavedSearches(sourceId: Long): ImmutableList<SavedSearch> {
         return getSavedSearchBySourceId.await(sourceId).toImmutableList()
+    }
+
+    fun createFeeds(sources: List<Source>) {
+        screenModelScope.launchNonCancellable {
+            val existingSourceIds = state.value.items
+                .orEmpty()
+                .filter { it.savedSearch == null }
+                .map { it.feed.source }
+                .toSet()
+
+            sources
+                .filterNot { it.id in existingSourceIds }
+                .forEach { source ->
+                    insertFeedSavedSearch.await(
+                        FeedSavedSearch(
+                            id = -1,
+                            source = source.id,
+                            savedSearch = null,
+                            global = true,
+                            feedOrder = 0,
+                        ),
+                    )
+                }
+        }
     }
 
     fun createFeed(source: Source, savedSearch: SavedSearch?) {
@@ -380,6 +415,7 @@ open class FeedScreenModel(
 
     sealed class Dialog {
         data class AddFeed(val options: ImmutableList<Source>) : Dialog()
+        data class AddFeedType(val sources: ImmutableList<Source>) : Dialog()
         data class AddFeedSearch(val source: Source, val options: ImmutableList<SavedSearch?>) : Dialog()
         data class DeleteFeed(val feed: FeedSavedSearch) : Dialog()
 

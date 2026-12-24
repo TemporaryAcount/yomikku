@@ -20,6 +20,7 @@ import cafe.adriel.voyager.core.stack.StackEvent
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.browse.FeedAddDialog
+import eu.kanade.presentation.browse.FeedAddMultiTypeDialog
 import eu.kanade.presentation.browse.FeedAddSearchDialog
 import eu.kanade.presentation.browse.FeedOrderScreen
 import eu.kanade.presentation.browse.FeedScreen
@@ -196,10 +197,21 @@ fun Screen.feedTab(
                         FeedAddDialog(
                             sources = dialog.options,
                             onDismiss = onDismissRequest,
-                            onClickAdd = {
-                                if (it != null) {
-                                    screenModel.openAddSearchDialog(it)
+                            onClickAdd = { selectedSources ->
+                                if (selectedSources.isNotEmpty()) {
+                                    screenModel.openAddTypeDialog(selectedSources)
+                                } else {
+                                    onDismissRequest()
                                 }
+                            },
+                        )
+                    }
+                    is FeedScreenModel.Dialog.AddFeedType -> {
+                        FeedAddMultiTypeDialog(
+                            sources = dialog.sources,
+                            onDismiss = onDismissRequest,
+                            onClickAdd = { selectedSources, _ ->
+                                screenModel.createFeeds(selectedSources)
                                 onDismissRequest()
                             },
                         )

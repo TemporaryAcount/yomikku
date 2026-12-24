@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -187,7 +188,7 @@ fun FeedItem(
 fun FeedAddDialog(
     sources: ImmutableList<Source>,
     onDismiss: () -> Unit,
-    onClickAdd: (Source?) -> Unit,
+    onClickAdd: (List<Source>) -> Unit,
 ) {
     // KMK -->
     var query by remember { mutableStateOf("") }
@@ -201,44 +202,107 @@ fun FeedAddDialog(
                     source.id == input.toLongOrNull()
             }
         }
-    val composeOptions: List<@Composable () -> Unit> = sourceList
-        .map {
-            {
-                val source = DomainSource(
-                    id = it.id,
-                    lang = it.lang,
-                    name = it.name,
-                    supportsLatest = it.supportsLatest,
-                    isStub = false,
-                )
-                SourceIcon(source = source)
-                Spacer(modifier = Modifier.width(MaterialTheme.padding.extraSmall))
-                Text(text = it.getNameForMangaInfo())
-            }
-        }
     // KMK <--
-    var selected by remember { mutableStateOf<Int?>(null) }
+    var selectedIds by remember { mutableStateOf(emptySet<Long>()) }
     AlertDialog(
         title = {
             Text(text = stringResource(SYMR.strings.feed))
         },
         text = {
-            // KMK -->
+            Column {
+                SourcesSearchBox(
+                    queryString = query,
+                    onChangeSearchQuery = { query = it ?: "" },
+                )
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    sourceList.forEach { source ->
+                        val isChecked = source.id in selectedIds
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp)
+                                .clickable {
+                                    selectedIds = if (isChecked) {
+                                        selectedIds - source.id
+                                    } else {
+                                        selectedIds + source.id
+                                    }
+                                },
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Checkbox(checked = isChecked, onCheckedChange = null)
+                            Spacer(modifier = Modifier.width(MaterialTheme.padding.extraSmall))
+                            SourceIcon(
+                                source = DomainSource(
+                                    id = source.id,
+                                    lang = source.lang,
+                                    name = source.name,
+                                    supportsLatest = source.supportsLatest,
+                                    isStub = false,
+                                ),
+                            )
+                            Spacer(modifier = Modifier.width(MaterialTheme.padding.extraSmall))
+                            Text(text = source.getNameForMangaInfo(), maxLines = 1)
+                        }
+                    }
+                }
+            }
+        },
+        onDismissRequest = onDismiss,
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(text = stringResource(MR.strings.action_cancel))
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { onClickAdd(sources.filter { it.id in selectedIds }) },
+                enabled = selectedIds.isNotEmpty(),
+            ) {
+                Text(text = stringResource(MR.strings.action_ok))
+            }
+        },
+    )
+}
+
+@Composable
+fun FeedAddMultiTypeDialog(
+    sources: ImmutableList<Source>,
+    onDismiss: () -> Unit,
+    onClickAdd: (List<Source>, Boolean) -> Unit,
+) {
+    val context = LocalContext.current
+    val options = remember {
+        listOf(
+            context.stringResource(MR.strings.latest),
+            context.stringResource(MR.strings.popular),
+        ).toImmutableList()
+    }
+    var selected by remember { mutableStateOf<Int?>(0) }
+    AlertDialog(
+        title = {
+            Text(text = "${sources.size} sources")
+        },
+        text = {
             RadioSelectorSearchable(
-                options = composeOptions,
-                queryString = query,
-                onChangeSearchQuery = {
-                    query = it ?: ""
-                },
-                // KMK <--
+                options = options,
+                optionStrings = options,
                 selected = selected,
             ) {
                 selected = it
             }
         },
         onDismissRequest = onDismiss,
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(text = stringResource(MR.strings.action_cancel))
+            }
+        },
         confirmButton = {
-            TextButton(onClick = { onClickAdd(selected?.let { sourceList[it] }) }) {
+            TextButton(
+                onClick = { onClickAdd(sources, selected == 0) },
+                enabled = selected != null,
+            ) {
                 Text(text = stringResource(MR.strings.action_ok))
             }
         },
