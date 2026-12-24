@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -53,6 +54,7 @@ fun YomikkuDiscoverBanner(
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .statusBarsPadding()
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -61,7 +63,7 @@ fun YomikkuDiscoverBanner(
             onValueChange = onQueryChange,
             placeholder = {
                 Text(
-                    text = "Search manga, manhwa, or sources...",
+                    text = "Search manga & manhwa...",
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

@@ -25,6 +25,7 @@ import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.components.TabbedScreen
 import eu.kanade.presentation.util.Tab
 import eu.kanade.presentation.yomikku.YomikkuDiscoverBanner
+import eu.kanade.presentation.yomikku.YomikkuFeaturedItem
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.connections.discord.DiscordRPCService
 import eu.kanade.tachiyomi.data.connections.discord.DiscordScreen
@@ -36,6 +37,7 @@ import eu.kanade.tachiyomi.ui.browse.migration.sources.migrateSourceTab
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.GlobalSearchScreen
 import eu.kanade.tachiyomi.ui.browse.source.sourcesTab
 import eu.kanade.tachiyomi.ui.main.MainActivity
+import eu.kanade.tachiyomi.ui.manga.MangaScreen
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
@@ -58,7 +60,7 @@ data object BrowseTab : Tab {
             val image = AnimatedImageVector.animatedVectorResource(R.drawable.anim_browse_enter)
             return TabOptions(
                 index = 3u,
-                title = stringResource(MR.strings.browse),
+                title = "Discovery",
                 icon = rememberAnimatedVectorPainter(image, isSelected),
             )
         }
@@ -90,8 +92,28 @@ data object BrowseTab : Tab {
 
         // KMK -->
         val feedScreenModel = rememberScreenModel { FeedScreenModel() }
+        val feedState by feedScreenModel.state.collectAsState()
         val bulkFavoriteScreenModel = rememberScreenModel { BulkFavoriteScreenModel() }
         // KMK <--
+
+        val featuredCandidates = remember(feedState.items) {
+            feedState.items
+                .orEmpty()
+                .flatMap { feedItem ->
+                    val sourceLabel = feedItem.source?.name.orEmpty()
+                    feedItem.results.orEmpty().map { manga ->
+                        YomikkuFeaturedItem(
+                            id = manga.id,
+                            title = manga.title,
+                            coverUrl = manga.thumbnailUrl,
+                            sourceLabel = sourceLabel,
+                        )
+                    }
+                }
+        }
+        val featuredItem = remember(featuredCandidates) {
+            featuredCandidates.randomOrNull()
+        }
 
         // SY -->
         val tabs = when {
@@ -130,15 +152,16 @@ data object BrowseTab : Tab {
         }
         // SY <--
 
-        val state = rememberPagerState { tabs.size }
+        val initialPage = if (hideFeedTab || feedTabInFront) 0 else 1
+        val state = rememberPagerState(initialPage = initialPage) { tabs.size }
 
         Column {
             YomikkuDiscoverBanner(
                 query = discoverQuery,
                 onQueryChange = { discoverQuery = it },
                 onSearch = { navigator.push(GlobalSearchScreen(searchQuery = it)) },
-                featured = null,
-                onFeaturedClick = {},
+                featured = featuredItem,
+                onFeaturedClick = { navigator.push(MangaScreen(it.id)) },
             )
             TabbedScreen(
                 titleRes = MR.strings.browse,
