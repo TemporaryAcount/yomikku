@@ -3,22 +3,28 @@ package eu.kanade.tachiyomi.ui.browse
 import androidx.compose.animation.graphics.res.animatedVectorResource
 import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import cafe.adriel.voyager.core.model.rememberScreenModel
+import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.Navigator
+import cafe.adriel.voyager.navigator.currentOrThrow
 import cafe.adriel.voyager.navigator.tab.LocalTabNavigator
 import cafe.adriel.voyager.navigator.tab.TabOptions
 import eu.kanade.core.preference.asState
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.components.TabbedScreen
 import eu.kanade.presentation.util.Tab
+import eu.kanade.presentation.yomikku.YomikkuDiscoverBanner
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.connections.discord.DiscordRPCService
 import eu.kanade.tachiyomi.data.connections.discord.DiscordScreen
@@ -70,7 +76,9 @@ data object BrowseTab : Tab {
     @Composable
     override fun Content() {
         val context = LocalContext.current
+        val navigator = LocalNavigator.currentOrThrow
         val scope = rememberCoroutineScope()
+        var discoverQuery by remember { mutableStateOf("") }
         // SY -->
         val hideFeedTab by remember { Injekt.get<UiPreferences>().hideFeedTab.asState(scope) }
         val feedTabInFront by remember { Injekt.get<UiPreferences>().feedTabInFront.asState(scope) }
@@ -124,17 +132,26 @@ data object BrowseTab : Tab {
 
         val state = rememberPagerState { tabs.size }
 
-        TabbedScreen(
-            titleRes = MR.strings.browse,
-            tabs = tabs,
-            state = state,
-            searchQuery = extensionsState.searchQuery,
-            onChangeSearchQuery = extensionsScreenModel::search,
-            // KMK -->
-            feedScreenModel = feedScreenModel,
-            bulkFavoriteScreenModel = bulkFavoriteScreenModel,
-            // KMK <--
-        )
+        Column {
+            YomikkuDiscoverBanner(
+                query = discoverQuery,
+                onQueryChange = { discoverQuery = it },
+                onSearch = { navigator.push(GlobalSearchScreen(searchQuery = it)) },
+                featured = null,
+                onFeaturedClick = {},
+            )
+            TabbedScreen(
+                titleRes = MR.strings.browse,
+                tabs = tabs,
+                state = state,
+                searchQuery = extensionsState.searchQuery,
+                onChangeSearchQuery = extensionsScreenModel::search,
+                // KMK -->
+                feedScreenModel = feedScreenModel,
+                bulkFavoriteScreenModel = bulkFavoriteScreenModel,
+                // KMK <--
+            )
+        }
         LaunchedEffect(Unit) {
             switchToExtensionTabChannel.receiveAsFlow()
                 .collectLatest { state.scrollToPage(/* SY --> */2/* SY <-- */) }
