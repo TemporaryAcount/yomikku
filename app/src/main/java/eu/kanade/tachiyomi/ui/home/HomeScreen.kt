@@ -130,9 +130,7 @@ object HomeScreen : Screen() {
                                 exit = shrinkVertically(),
                             ) {
                                 NavigationBar(
-                                    modifier = Modifier
-                                        .navigationBarsPadding()
-                                        .height(56.dp),
+                                    modifier = Modifier.navigationBarsPadding(),
                                 ) {
                                     TABS
                                         // SY -->
