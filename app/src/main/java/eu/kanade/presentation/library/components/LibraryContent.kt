@@ -16,6 +16,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import eu.kanade.core.preference.PreferenceMutableState
+import eu.kanade.presentation.yomikku.YomikkuContinueItem
+import eu.kanade.presentation.yomikku.YomikkuContinueStrip
 import eu.kanade.tachiyomi.ui.library.LibraryItem
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -84,6 +86,37 @@ fun LibraryContent(
                         pagerState.animateScrollToPage(it)
                     }
                 },
+            )
+        }
+
+        val continueItems = remember(categories, pagerState.currentPage, getItemsForCategory) {
+            categories.getOrNull(pagerState.currentPage)
+                ?.let(getItemsForCategory)
+                ?.filter { item ->
+                    item.libraryManga.unreadCount < item.libraryManga.totalChapters ||
+                        item.libraryManga.lastRead > 0
+                }
+                ?.take(10)
+                ?.map { item ->
+                    val readCount = (item.libraryManga.totalChapters - item.libraryManga.unreadCount).coerceAtLeast(0)
+                    val chapterLabel = if (item.libraryManga.totalChapters > 0) {
+                        "$readCount / ${item.libraryManga.totalChapters} read"
+                    } else {
+                        "In progress"
+                    }
+                    YomikkuContinueItem(
+                        id = item.libraryManga.manga.id,
+                        title = item.libraryManga.manga.title,
+                        coverUrl = item.libraryManga.manga.thumbnailUrl,
+                        chapterLabel = chapterLabel,
+                    )
+                }
+                .orEmpty()
+        }
+        if (continueItems.isNotEmpty()) {
+            YomikkuContinueStrip(
+                items = continueItems,
+                onItemClick = { onClickManga(it.id) },
             )
         }
 
