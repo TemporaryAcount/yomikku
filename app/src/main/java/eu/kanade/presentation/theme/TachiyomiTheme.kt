@@ -37,6 +37,7 @@ import eu.kanade.presentation.theme.colorscheme.YinYangColorScheme
 import eu.kanade.presentation.theme.colorscheme.YotsubaColorScheme
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
+import eu.kanade.presentation.yomikku.YomikkuDarkColorScheme
 
 @Composable
 fun TachiyomiTheme(
