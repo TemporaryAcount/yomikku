@@ -35,9 +35,9 @@ import eu.kanade.presentation.theme.colorscheme.TealTurqoiseColorScheme
 import eu.kanade.presentation.theme.colorscheme.TidalWaveColorScheme
 import eu.kanade.presentation.theme.colorscheme.YinYangColorScheme
 import eu.kanade.presentation.theme.colorscheme.YotsubaColorScheme
+import eu.kanade.presentation.yomikku.YomikkuDarkColorScheme
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
-import eu.kanade.presentation.yomikku.YomikkuDarkColorScheme
 
 @Composable
 fun TachiyomiTheme(
@@ -114,6 +114,8 @@ private fun getThemeColorScheme(
     isDark: Boolean,
     isAmoled: Boolean,
 ): ColorScheme {
+    if (isDark) return YomikkuDarkColorScheme
+
     val colorScheme = when (appTheme) {
         AppTheme.MONET -> {
             MonetColorScheme(context)
