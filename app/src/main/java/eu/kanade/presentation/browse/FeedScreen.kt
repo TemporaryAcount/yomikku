@@ -41,6 +41,7 @@ import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.getNameForMangaInfo
 import eu.kanade.tachiyomi.ui.browse.feed.FeedScreenState
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.delay
 import tachiyomi.core.common.i18n.stringResource
@@ -85,12 +86,24 @@ fun FeedScreen(
     // KMK <--
     onRefresh: () -> Unit,
     getMangaState: @Composable (Manga) -> State<Manga>,
+    onClickAdd: (() -> Unit)? = null,
 ) {
     when {
         state.isLoading -> LoadingScreen()
         state.isEmpty -> EmptyScreen(
-            SYMR.strings.feed_tab_empty,
+            stringRes = SYMR.strings.feed_tab_empty,
             modifier = Modifier.padding(contentPadding),
+            actions = if (onClickAdd != null) {
+                persistentListOf(
+                    tachiyomi.presentation.core.screens.EmptyScreenAction(
+                        stringRes = MR.strings.action_add,
+                        icon = androidx.compose.material.icons.Icons.Outlined.Add,
+                        onClick = onClickAdd,
+                    ),
+                )
+            } else {
+                persistentListOf()
+            },
         )
         else -> {
             var refreshing by remember { mutableStateOf(false) }

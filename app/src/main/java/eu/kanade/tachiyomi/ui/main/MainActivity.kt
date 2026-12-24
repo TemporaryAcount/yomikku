@@ -124,6 +124,7 @@ import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import mihon.core.migration.Migrator
 import mihon.core.migration.Migrator.scope
+import mihon.domain.extension.repository.ExtensionStoreRepository
 import tachiyomi.core.common.Constants
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.preference.Preference
@@ -210,6 +211,17 @@ class MainActivity : BaseActivity() {
         WindowInsetsControllerCompat(window, window.decorView).apply {
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             hide(WindowInsetsCompat.Type.navigationBars())
+        }
+
+        lifecycleScope.launchIO {
+            try {
+                val repo = Injekt.get<ExtensionStoreRepository>()
+                if (repo.getAll().isEmpty()) {
+                    repo.insert("https://github.com/keiyoushi/extensions/raw/repo/index.pb")
+                }
+            } catch (e: Throwable) {
+                logcat(LogPriority.ERROR, e) { "Failed to pre-seed Keiyoushi extension repo" }
+            }
         }
 
         val didMigration = if (isLaunch) {
