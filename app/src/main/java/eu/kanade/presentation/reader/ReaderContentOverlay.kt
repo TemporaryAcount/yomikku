@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import eu.kanade.presentation.yomikku.YomikkuReaderOverlay
 import kotlin.math.abs
 
 @Composable
@@ -18,6 +19,7 @@ fun ReaderContentOverlay(
     @ColorInt color: Int?,
     colorBlendMode: BlendMode?,
     modifier: Modifier = Modifier,
+    progress: Float = 0f,
 ) {
     if (brightness < 0) {
         val brightnessAlpha = remember(brightness) {
@@ -46,4 +48,9 @@ fun ReaderContentOverlay(
             )
         }
     }
+
+    YomikkuReaderOverlay(
+        progress = progress,
+        modifier = modifier,
+    )
 }
