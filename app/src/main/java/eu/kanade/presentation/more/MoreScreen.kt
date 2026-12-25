@@ -327,9 +327,9 @@ fun MoreScreen(
                 TextPreferenceWidget(
                     title = "Check for updates",
                     subtitle = if (isCheckingUpdate) {
-                        "Checking GitHub Releases..."
+                        "Checking Cloudflare OTA..."
                     } else {
-                        "v${BuildConfig.VERSION_NAME} • GitHub Releases"
+                        "v${BuildConfig.VERSION_NAME} • Cloudflare OTA"
                     },
                     icon = Icons.Outlined.SystemUpdate,
                     onPreferenceClick = {
@@ -338,12 +338,12 @@ fun MoreScreen(
                 )
             }
             item {
-                Row(
+                androidx.compose.foundation.layout.FlowRow(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState())
                         .padding(horizontal = 16.dp, vertical = 10.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     YomikkuThemes.all.forEach { theme ->
                         val isSelected = selectedThemeId == theme.id
