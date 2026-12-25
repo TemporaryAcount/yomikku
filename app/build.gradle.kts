@@ -30,8 +30,8 @@ android {
     defaultConfig {
         applicationId = "app.komikku"
 
-        versionCode = 89
-        versionName = "1.14.9"
+        versionCode = 90
+        versionName = "1.14.10"
 
         buildConfigField("String", "COMMIT_COUNT", "\"${getLatestCommitCount()}\"")
         buildConfigField("String", "COMMIT_SHA", "\"${getLatestCommitSha()}\"")
