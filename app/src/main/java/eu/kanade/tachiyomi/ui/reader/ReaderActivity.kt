@@ -723,8 +723,8 @@ class ReaderActivity : BaseActivity() {
         }
 
         val chapterLabel = state.currentChapter?.chapter?.let { ch ->
-            if (ch.chapterNumber >= 0.0) {
-                val formatted = if (ch.chapterNumber % 1.0 == 0.0) ch.chapterNumber.toInt().toString() else ch.chapterNumber.toString()
+            if (ch.chapter_number >= 0.0) {
+                val formatted = if (ch.chapter_number % 1.0 == 0.0) ch.chapter_number.toInt().toString() else ch.chapter_number.toString()
                 "Ch. $formatted"
             } else {
                 ch.name
@@ -1570,10 +1570,10 @@ class ReaderActivity : BaseActivity() {
                             mangaId = manga.id,
                             mangaTitle = manga.ogTitle,
                             thumbnailUrl = manga.thumbnailUrl.takeIf { UrlUtils.isOnlineUrl(it) } ?: manga.ogThumbnailUrl,
-                            chapterNumber = if (connectionsPreferences.useChapterTitles.get()) {
+                            chapter_number = if (connectionsPreferences.useChapterTitles.get()) {
                                 chapter.name
                             } else {
-                                chapter.chapterNumber.toString()
+                                chapter.chapter_number.toString()
                             },
                             startTimestamp = System.currentTimeMillis(),
                         ),
