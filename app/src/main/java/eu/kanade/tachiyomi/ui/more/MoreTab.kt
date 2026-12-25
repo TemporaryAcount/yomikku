@@ -154,13 +154,9 @@ data object MoreTab : Tab {
                     val release = YomikkuGitHubUpdater.checkForUpdates(context, force = true)
                     withContext(Dispatchers.Main) {
                         isCheckingUpdate = false
-                        if (release != null) {
-                            Toast.makeText(
-                                context,
-                                "Update available: ${release.tagName}",
-                                Toast.LENGTH_LONG,
-                            ).show()
-                        } else {
+                        if (release == null &&
+                            YomikkuGitHubUpdater.state.value is eu.kanade.tachiyomi.data.updater.YomikkuUpdateState.Idle
+                        ) {
                             Toast.makeText(
                                 context,
                                 YomikkuGitHubUpdater.lastCheckMessage

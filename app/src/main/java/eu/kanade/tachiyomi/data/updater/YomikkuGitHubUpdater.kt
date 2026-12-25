@@ -2,6 +2,9 @@ package eu.kanade.tachiyomi.data.updater
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import androidx.core.content.FileProvider
 import eu.kanade.tachiyomi.BuildConfig
 import kotlinx.coroutines.Dispatchers
@@ -17,6 +20,7 @@ import java.io.FileOutputStream
 
 data class YomikkuRelease(
     val version: String,
+    val versionCode: Int = 0,
     val tagName: String,
     val notes: String,
     val apkUrl: String,
@@ -31,6 +35,10 @@ sealed class YomikkuUpdateState {
         val progress: Float,
         val bytesRead: Long,
         val totalBytes: Long,
+    ) : YomikkuUpdateState()
+    data class PermissionRequired(
+        val release: YomikkuRelease,
+        val apkFile: File,
     ) : YomikkuUpdateState()
     data class Error(val message: String) : YomikkuUpdateState()
 }
@@ -100,6 +108,7 @@ object YomikkuGitHubUpdater {
                     lastCheckMessage = "Update available: $remoteVersion ($remoteVersionCode)"
                     val release = YomikkuRelease(
                         version = remoteVersion,
+                        versionCode = remoteVersionCode,
                         tagName = tagName,
                         notes = notes.ifBlank { "Bug fixes and improvements." },
                         apkUrl = apkUrl,
@@ -163,7 +172,38 @@ object YomikkuGitHubUpdater {
                 }
             }
 
-            _state.value = YomikkuUpdateState.Idle
+            if (!apkFile.exists() || apkFile.length() <= 0L || !apkFile.name.endsWith(".apk", ignoreCase = true)) {
+                _state.value = YomikkuUpdateState.Error("Downloaded APK is empty or invalid")
+                return@withContext
+            }
+
+            withContext(Dispatchers.Main) {
+                launchInstaller(context, release, apkFile)
+            }
+        } catch (e: Throwable) {
+            _state.value = YomikkuUpdateState.Error(
+                "Download/install failed: ${e::class.java.simpleName}: ${e.message ?: "Unknown error"}",
+            )
+        }
+    }
+
+    fun launchInstaller(
+        context: Context,
+        release: YomikkuRelease,
+        apkFile: File,
+    ) {
+        if (!apkFile.exists() || apkFile.length() <= 0L) {
+            _state.value = YomikkuUpdateState.Error("APK file is missing or empty. Please download again.")
+            return
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !context.packageManager.canRequestPackageInstalls()) {
+            _state.value = YomikkuUpdateState.PermissionRequired(release, apkFile)
+            openUnknownAppSourcesSettings(context)
+            return
+        }
+
+        try {
             val uri = FileProvider.getUriForFile(
                 context,
                 "${context.packageName}.provider",
@@ -173,11 +213,24 @@ object YomikkuGitHubUpdater {
                 setDataAndType(uri, "application/vnd.android.package-archive")
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
-            withContext(Dispatchers.Main) {
-                context.startActivity(intent)
-            }
+            _state.value = YomikkuUpdateState.Idle
+            context.startActivity(intent)
         } catch (e: Throwable) {
-            _state.value = YomikkuUpdateState.Error(e.message ?: "Update failed")
+            _state.value = YomikkuUpdateState.Error(
+                "Failed to launch installer: ${e::class.java.simpleName}: ${e.message ?: "Unknown error"}",
+            )
+        }
+    }
+
+    fun openUnknownAppSourcesSettings(context: Context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val intent = Intent(
+                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                Uri.parse("package:${context.packageName}"),
+            ).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(intent)
         }
     }
 

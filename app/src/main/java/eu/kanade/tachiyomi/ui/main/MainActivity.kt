@@ -606,25 +606,8 @@ class MainActivity : BaseActivity() {
         }
         // KMK <--
 
-        // App updates
-        LaunchedEffect(Unit) {
-            if (updaterEnabled /* KMK --> */ && isLaunch /* KMK <-- */) {
-                try {
-                    // KMK -->
-                    AppUpdateJob.setupTask(context)
-                    // KMK <--
-                    val result = AppUpdateChecker().checkForUpdate(context)
-                    if (result is GetApplicationRelease.Result.NewUpdate) {
-                        // KMK -->
-                        // Pushed by the LaunchedEffect(pendingUpdate) below
-                        pendingUpdate = result.release
-                        // KMK <--
-                    }
-                } catch (e: Exception) {
-                    logcat(LogPriority.ERROR, e)
-                }
-            }
-        }
+        // App updates handled via YomikkuGitHubUpdater (Cloudflare Pages OTA)
+        eu.kanade.presentation.yomikku.YomikkuUpdateDialog()
 
         // KMK -->
         LaunchedEffect(pendingUpdate) {
