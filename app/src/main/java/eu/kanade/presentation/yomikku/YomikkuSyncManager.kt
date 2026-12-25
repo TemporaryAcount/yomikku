@@ -39,7 +39,7 @@ data class YomikkuSyncState(
 }
 
 object YomikkuSyncManager {
-    const val DEFAULT_WORKER_URL = "https://yomikku-sync.workers.dev"
+    const val DEFAULT_WORKER_URL = "https://yomikku-sync-worker.rashidirogers.workers.dev"
 
     private const val PREF_NAME = "yomikku_sync"
     private const val KEY_PIN = "sync_pin"

@@ -1,0 +1,7 @@
+﻿name = "yomikku-sync-worker"
+main = "src/index.js"
+compatibility_date = "2026-12-25"
+
+[[kv_namespaces]]
+binding = "SYNC_KV"
+id = "1a076d752ec2419fa7a91ba56da92efa"
