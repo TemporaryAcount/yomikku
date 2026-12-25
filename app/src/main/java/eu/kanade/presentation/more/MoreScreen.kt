@@ -103,6 +103,7 @@ fun MoreScreen(
     englishOnly: Boolean = false,
     onEnglishOnlyChange: (Boolean) -> Unit = {},
     onClickCheckUpdates: () -> Unit = {},
+    isCheckingUpdate: Boolean = false,
     selectedThemeId: String = "midnight",
     onSelectTheme: (String) -> Unit = {},
 ) {
@@ -294,9 +295,15 @@ fun MoreScreen(
             item {
                 TextPreferenceWidget(
                     title = "Check for updates",
-                    subtitle = "v${BuildConfig.VERSION_NAME} • GitHub Releases",
+                    subtitle = if (isCheckingUpdate) {
+                        "Checking GitHub Releases..."
+                    } else {
+                        "v${BuildConfig.VERSION_NAME} • GitHub Releases"
+                    },
                     icon = Icons.Outlined.SystemUpdate,
-                    onPreferenceClick = onClickCheckUpdates,
+                    onPreferenceClick = {
+                        if (!isCheckingUpdate) onClickCheckUpdates()
+                    },
                 )
             }
             item {

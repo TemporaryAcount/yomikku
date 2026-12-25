@@ -18,9 +18,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import android.widget.Toast
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.rememberScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
@@ -100,6 +104,7 @@ data object MoreTab : Tab {
         val enabledLanguages by sourcePreferences.enabledLanguages.asState(screenModel.screenModelScope)
         val englishOnly = enabledLanguages == setOf("en")
         val selectedThemeId by YomikkuThemes.activeThemeId
+        var isCheckingUpdate by remember { mutableStateOf(false) }
 
         MoreScreen(
             downloadQueueStateProvider = { downloadQueueState },
@@ -144,10 +149,28 @@ data object MoreTab : Tab {
                 }
             },
             onClickCheckUpdates = {
+                isCheckingUpdate = true
                 screenModel.screenModelScope.launchIO {
-                    YomikkuGitHubUpdater.checkForUpdates(context, force = true)
+                    val release = YomikkuGitHubUpdater.checkForUpdates(context, force = true)
+                    withContext(Dispatchers.Main) {
+                        isCheckingUpdate = false
+                        if (release != null) {
+                            Toast.makeText(
+                                context,
+                                "Update available: ${release.tagName}",
+                                Toast.LENGTH_LONG,
+                            ).show()
+                        } else {
+                            Toast.makeText(
+                                context,
+                                "Yomikku is up to date (v${eu.kanade.tachiyomi.BuildConfig.VERSION_NAME})",
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                        }
+                    }
                 }
             },
+            isCheckingUpdate = isCheckingUpdate,
             selectedThemeId = selectedThemeId,
             onSelectTheme = { id -> YomikkuThemes.selectTheme(context, id) },
         )
