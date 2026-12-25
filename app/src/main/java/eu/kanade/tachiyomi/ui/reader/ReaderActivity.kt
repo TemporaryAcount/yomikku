@@ -709,9 +709,11 @@ class ReaderActivity : BaseActivity() {
             }
         }
 
-        LaunchedEffect(autoScrollEnabled, autoScrollSpeed, state.currentPage, state.totalPages) {
-            if (!autoScrollEnabled) return@LaunchedEffect
-            while (autoScrollEnabled) {
+        val effectiveAutoScroll = autoScrollEnabled && !drawerOpen
+
+        LaunchedEffect(effectiveAutoScroll, autoScrollSpeed, state.currentPage, state.totalPages) {
+            if (!effectiveAutoScroll) return@LaunchedEffect
+            while (effectiveAutoScroll) {
                 val delayMs = (2400L / autoScrollSpeed.coerceAtLeast(0.5f)).toLong().coerceAtLeast(250L)
                 kotlinx.coroutines.delay(delayMs)
                 if (state.currentPage < state.totalPages) {
@@ -744,14 +746,20 @@ class ReaderActivity : BaseActivity() {
             screenFitIndex = screenFitIndex,
             brightness = brightness,
             warmAmberEnabled = warmAmberEnabled,
-            autoScrollEnabled = autoScrollEnabled,
+            autoScrollEnabled = effectiveAutoScroll,
             autoScrollSpeed = autoScrollSpeed,
-            onOpenDrawer = { drawerOpen = true },
+            onOpenDrawer = {
+                autoScrollEnabled = false
+                drawerOpen = true
+            },
             onDismissAll = {
                 drawerOpen = false
                 setMenuVisibility(false)
             },
-            onExit = onBackPressedDispatcher::onBackPressed,
+            onExit = {
+                drawerOpen = false
+                finish()
+            },
             onPreviousChapter = ::loadPreviousChapter,
             onNextChapter = ::loadNextChapter,
             onOpenChapterList = viewModel::openChapterListDialog,
