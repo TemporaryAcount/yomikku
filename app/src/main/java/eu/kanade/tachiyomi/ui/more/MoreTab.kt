@@ -32,6 +32,7 @@ import cafe.adriel.voyager.navigator.tab.LocalTabNavigator
 import cafe.adriel.voyager.navigator.tab.TabOptions
 import eu.kanade.core.preference.asState
 import eu.kanade.domain.base.BasePreferences
+import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.more.MoreScreen
 import eu.kanade.presentation.util.Tab
@@ -59,6 +60,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
@@ -91,6 +93,11 @@ data object MoreTab : Tab {
         val navigator = LocalNavigator.currentOrThrow
         val screenModel = rememberScreenModel { MoreScreenModel() }
         val downloadQueueState by screenModel.downloadQueueState.collectAsState()
+        val sourcePreferences = remember { Injekt.get<SourcePreferences>() }
+        val preferenceStore = remember { Injekt.get<PreferenceStore>() }
+        val enabledLanguages by sourcePreferences.enabledLanguages.asState(screenModel.screenModelScope)
+        val englishOnly = enabledLanguages == setOf("en")
+
         MoreScreen(
             downloadQueueStateProvider = { downloadQueueState },
             downloadedOnly = screenModel.downloadedOnly,
@@ -119,6 +126,20 @@ data object MoreTab : Tab {
             onClickExtensions = { navigator.push(MoreExtensionsScreen) },
             onClickFeed = { navigator.push(MoreFeedScreen) },
             onClickMigrate = { navigator.push(MoreMigrateScreen) },
+            englishOnly = englishOnly,
+            onEnglishOnlyChange = { enabled ->
+                val backupPref = preferenceStore.getStringSet("yomikku_saved_languages", emptySet())
+                if (enabled) {
+                    val current = sourcePreferences.enabledLanguages.get()
+                    if (current != setOf("en")) {
+                        backupPref.set(current)
+                    }
+                    sourcePreferences.enabledLanguages.set(setOf("en"))
+                } else {
+                    val saved = backupPref.get()
+                    sourcePreferences.enabledLanguages.set(if (saved.isNotEmpty()) saved else setOf("en"))
+                }
+            },
         )
 
         // AM (DISCORD) -->

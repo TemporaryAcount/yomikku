@@ -22,6 +22,7 @@ import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.GetApp
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material.icons.outlined.QueryStats
 import androidx.compose.material.icons.outlined.RssFeed
@@ -89,6 +90,8 @@ fun MoreScreen(
     onClickExtensions: () -> Unit = {},
     onClickFeed: () -> Unit = {},
     onClickMigrate: () -> Unit = {},
+    englishOnly: Boolean = false,
+    onEnglishOnlyChange: (Boolean) -> Unit = {},
 ) {
     val uriHandler = LocalUriHandler.current
     // SY -->
@@ -226,6 +229,16 @@ fun MoreScreen(
             // SY <--
 
             item { HorizontalDivider() }
+
+            item {
+                SwitchPreferenceWidget(
+                    title = "English only",
+                    subtitle = "Show only English sources and feeds",
+                    icon = Icons.Outlined.Language,
+                    checked = englishOnly,
+                    onCheckedChanged = onEnglishOnlyChange,
+                )
+            }
 
             item {
                 TextPreferenceWidget(
