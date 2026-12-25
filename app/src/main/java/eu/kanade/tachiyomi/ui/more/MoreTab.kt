@@ -36,6 +36,7 @@ import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.more.MoreScreen
 import eu.kanade.presentation.util.Tab
+import eu.kanade.presentation.yomikku.YomikkuThemes
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.connections.discord.DiscordRPCService
 import eu.kanade.tachiyomi.data.connections.discord.DiscordScreen
@@ -98,6 +99,7 @@ data object MoreTab : Tab {
         val preferenceStore = remember { Injekt.get<PreferenceStore>() }
         val enabledLanguages by sourcePreferences.enabledLanguages.asState(screenModel.screenModelScope)
         val englishOnly = enabledLanguages == setOf("en")
+        val selectedThemeId by YomikkuThemes.activeThemeId
 
         MoreScreen(
             downloadQueueStateProvider = { downloadQueueState },
@@ -146,6 +148,8 @@ data object MoreTab : Tab {
                     YomikkuGitHubUpdater.checkForUpdates(context, force = true)
                 }
             },
+            selectedThemeId = selectedThemeId,
+            onSelectTheme = { id -> YomikkuThemes.selectTheme(context, id) },
         )
 
         // AM (DISCORD) -->

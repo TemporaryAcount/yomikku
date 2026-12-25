@@ -124,6 +124,7 @@ import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import mihon.core.migration.Migrator
 import mihon.core.migration.Migrator.scope
+import eu.kanade.presentation.yomikku.YomikkuThemes
 import eu.kanade.tachiyomi.data.updater.YomikkuGitHubUpdater
 import mihon.domain.extension.repository.ExtensionStoreRepository
 import tachiyomi.core.common.Constants
@@ -208,6 +209,8 @@ class MainActivity : BaseActivity() {
         val splashScreen = if (isLaunch) installSplashScreen() else null
 
         super.onCreate(savedInstanceState)
+
+        YomikkuThemes.init(this)
 
         WindowInsetsControllerCompat(window, window.decorView).apply {
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE

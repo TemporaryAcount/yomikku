@@ -4,13 +4,20 @@ import androidx.compose.animation.graphics.res.animatedVectorResource
 import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.automirrored.outlined.Label
@@ -46,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.more.settings.widget.SwitchPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
+import eu.kanade.presentation.yomikku.YomikkuThemes
 import eu.kanade.tachiyomi.BuildConfig
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.ui.more.DownloadQueueState
@@ -95,6 +103,8 @@ fun MoreScreen(
     englishOnly: Boolean = false,
     onEnglishOnlyChange: (Boolean) -> Unit = {},
     onClickCheckUpdates: () -> Unit = {},
+    selectedThemeId: String = "midnight",
+    onSelectTheme: (String) -> Unit = {},
 ) {
     val uriHandler = LocalUriHandler.current
     // SY -->
@@ -288,6 +298,47 @@ fun MoreScreen(
                     icon = Icons.Outlined.SystemUpdate,
                     onPreferenceClick = onClickCheckUpdates,
                 )
+            }
+            item {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    YomikkuThemes.all.forEach { theme ->
+                        val isSelected = selectedThemeId == theme.id
+                        Surface(
+                            shape = RoundedCornerShape(999.dp),
+                            color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+                            modifier = Modifier
+                                .border(
+                                    width = if (isSelected) 1.5.dp else 1.dp,
+                                    color = if (isSelected) theme.swatch else MaterialTheme.colorScheme.outlineVariant,
+                                    shape = RoundedCornerShape(999.dp),
+                                )
+                                .clickable { onSelectTheme(theme.id) },
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(10.dp)
+                                        .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+                                        .padding(1.dp),
+                                )
+                                Text(
+                                    text = theme.label,
+                                    style = MaterialTheme.typography.labelMedium,
+                                )
+                            }
+                        }
+                    }
+                }
             }
             item {
                 TextPreferenceWidget(
