@@ -37,6 +37,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -722,8 +723,8 @@ class ReaderActivity : BaseActivity() {
         }
 
         val chapterLabel = state.currentChapter?.chapter?.let { ch ->
-            if (ch.chapterNumber >= 0f) {
-                val formatted = if (ch.chapterNumber % 1f == 0f) ch.chapterNumber.toInt().toString() else ch.chapterNumber.toString()
+            if (ch.chapterNumber >= 0.0) {
+                val formatted = if (ch.chapterNumber % 1.0 == 0.0) ch.chapterNumber.toInt().toString() else ch.chapterNumber.toString()
                 "Ch. $formatted"
             } else {
                 ch.name
