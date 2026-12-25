@@ -86,8 +86,8 @@ private fun BaseTachiyomiTheme(
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
-    YomikkuThemes.init(context)
-    val yomikkuThemeId = YomikkuThemes.selectedThemeId.value
+    remember(context) { YomikkuThemes.init(context) }
+    val yomikkuThemeId = YomikkuThemes.activeThemeId.value
     val yomikkuTheme = remember(yomikkuThemeId) { YomikkuThemes.current() }
 
     val view = LocalView.current
