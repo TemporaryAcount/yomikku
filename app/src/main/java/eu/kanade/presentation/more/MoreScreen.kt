@@ -29,6 +29,7 @@ import androidx.compose.material.icons.outlined.RssFeed
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material.icons.outlined.SwapHoriz
+import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -92,6 +93,7 @@ fun MoreScreen(
     onClickMigrate: () -> Unit = {},
     englishOnly: Boolean = false,
     onEnglishOnlyChange: (Boolean) -> Unit = {},
+    onClickCheckUpdates: () -> Unit = {},
 ) {
     val uriHandler = LocalUriHandler.current
     // SY -->
@@ -276,6 +278,14 @@ fun MoreScreen(
                     title = stringResource(MR.strings.label_settings),
                     icon = Icons.Outlined.Settings,
                     onPreferenceClick = onClickSettings,
+                )
+            }
+            item {
+                TextPreferenceWidget(
+                    title = "Check for updates",
+                    subtitle = "GitHub Releases",
+                    icon = Icons.Outlined.SystemUpdate,
+                    onPreferenceClick = onClickCheckUpdates,
                 )
             }
             item {

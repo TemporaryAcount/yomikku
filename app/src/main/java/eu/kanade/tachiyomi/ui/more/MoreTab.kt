@@ -40,6 +40,7 @@ import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.connections.discord.DiscordRPCService
 import eu.kanade.tachiyomi.data.connections.discord.DiscordScreen
 import eu.kanade.tachiyomi.data.download.DownloadManager
+import eu.kanade.tachiyomi.data.updater.YomikkuGitHubUpdater
 import eu.kanade.tachiyomi.ui.browse.BulkFavoriteScreenModel
 import eu.kanade.tachiyomi.ui.browse.extension.ExtensionsScreenModel
 import eu.kanade.tachiyomi.ui.browse.extension.extensionsTab
@@ -138,6 +139,11 @@ data object MoreTab : Tab {
                 } else {
                     val saved = backupPref.get()
                     sourcePreferences.enabledLanguages.set(if (saved.isNotEmpty()) saved else setOf("en"))
+                }
+            },
+            onClickCheckUpdates = {
+                screenModel.screenModelScope.launchIO {
+                    YomikkuGitHubUpdater.checkForUpdates(context, force = true)
                 }
             },
         )

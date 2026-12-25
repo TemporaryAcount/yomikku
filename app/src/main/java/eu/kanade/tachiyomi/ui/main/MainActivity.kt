@@ -124,6 +124,7 @@ import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import mihon.core.migration.Migrator
 import mihon.core.migration.Migrator.scope
+import eu.kanade.tachiyomi.data.updater.YomikkuGitHubUpdater
 import mihon.domain.extension.repository.ExtensionStoreRepository
 import tachiyomi.core.common.Constants
 import tachiyomi.core.common.i18n.stringResource
@@ -222,6 +223,7 @@ class MainActivity : BaseActivity() {
             } catch (e: Throwable) {
                 logcat(LogPriority.ERROR, e) { "Failed to pre-seed Keiyoushi extension repo" }
             }
+            YomikkuGitHubUpdater.checkForUpdates(this@MainActivity, force = false)
         }
 
         val didMigration = if (isLaunch) {

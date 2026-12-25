@@ -1,5 +1,6 @@
 package eu.kanade.presentation.yomikku
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -119,6 +120,10 @@ fun YomikkuReaderHud(
 ) {
     val safeTotal = totalPages.coerceAtLeast(1)
     val safeCurrent = currentPage.coerceIn(1, safeTotal)
+
+    BackHandler(enabled = drawerOpen || pillVisible) {
+        onDismissAll()
+    }
 
     if (drawerOpen) {
         Box(

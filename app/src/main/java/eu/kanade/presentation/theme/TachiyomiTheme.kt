@@ -63,20 +63,7 @@ fun TachiyomiTheme(
     typography: Typography = MaterialTheme.typography,
     content: @Composable () -> Unit,
 ) {
-    if (seedColor == null) {
-        TachiyomiTheme(appTheme, amoled, content)
-    } else {
-        val uiPreferences = Injekt.get<UiPreferences>()
-        val isAmoled = amoled ?: uiPreferences.themeDarkAmoled.get()
-        DynamicMaterialExpressiveTheme(
-            seedColor = seedColor,
-            isAmoled = isAmoled,
-            style = uiPreferences.themeCoverBasedStyle.get(),
-            typography = typography,
-            animate = true,
-            content = content,
-        )
-    }
+    TachiyomiTheme(appTheme, amoled, content)
 }
 // KMK <--
 
