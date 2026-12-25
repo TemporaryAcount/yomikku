@@ -121,7 +121,7 @@ fun YomikkuReaderHud(
     val safeTotal = totalPages.coerceAtLeast(1)
     val safeCurrent = currentPage.coerceIn(1, safeTotal)
 
-    BackHandler(enabled = drawerOpen || pillVisible) {
+    BackHandler(enabled = drawerOpen) {
         onDismissAll()
     }
 
