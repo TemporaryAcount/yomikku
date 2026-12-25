@@ -1570,10 +1570,10 @@ class ReaderActivity : BaseActivity() {
                             mangaId = manga.id,
                             mangaTitle = manga.ogTitle,
                             thumbnailUrl = manga.thumbnailUrl.takeIf { UrlUtils.isOnlineUrl(it) } ?: manga.ogThumbnailUrl,
-                            chapter_number = if (connectionsPreferences.useChapterTitles.get()) {
+                            chapterNumber = if (connectionsPreferences.useChapterTitles.get()) {
                                 chapter.name
                             } else {
-                                chapter.chapter_number.toString()
+                                chapter.chapterNumber.toString()
                             },
                             startTimestamp = System.currentTimeMillis(),
                         ),
