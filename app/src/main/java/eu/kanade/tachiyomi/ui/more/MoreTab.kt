@@ -3,8 +3,17 @@ package eu.kanade.tachiyomi.ui.more
 import androidx.compose.animation.graphics.res.animatedVectorResource
 import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -122,42 +131,126 @@ data object MoreTab : Tab {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 private object MoreSourcesScreen : Screen {
     @Composable
     override fun Content() {
+        val navigator = LocalNavigator.currentOrThrow
         val tab = sourcesTab()
         val snackbarHostState = remember { SnackbarHostState() }
-        tab.content(PaddingValues(), snackbarHostState)
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    title = { Text(text = "Sources") },
+                    navigationIcon = {
+                        IconButton(onClick = navigator::pop) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+                                contentDescription = null,
+                            )
+                        }
+                    },
+                    modifier = androidx.compose.ui.Modifier.statusBarsPadding(),
+                )
+            },
+        ) { innerPadding ->
+            tab.content(innerPadding, snackbarHostState)
+        }
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 private object MoreExtensionsScreen : Screen {
     @Composable
     override fun Content() {
+        val navigator = LocalNavigator.currentOrThrow
         val screenModel = rememberScreenModel { ExtensionsScreenModel() }
         val tab = extensionsTab(screenModel)
         val snackbarHostState = remember { SnackbarHostState() }
-        tab.content(PaddingValues(), snackbarHostState)
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    title = { Text(text = "Extensions") },
+                    navigationIcon = {
+                        IconButton(onClick = navigator::pop) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+                                contentDescription = null,
+                            )
+                        }
+                    },
+                    modifier = androidx.compose.ui.Modifier.statusBarsPadding(),
+                )
+            },
+        ) { innerPadding ->
+            tab.content(innerPadding, snackbarHostState)
+        }
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 private object MoreFeedScreen : Screen {
     @Composable
     override fun Content() {
+        val navigator = LocalNavigator.currentOrThrow
         val feedScreenModel = rememberScreenModel { FeedScreenModel() }
         val bulkFavoriteScreenModel = rememberScreenModel { BulkFavoriteScreenModel() }
         val tab = feedTab(feedScreenModel, bulkFavoriteScreenModel)
         val snackbarHostState = remember { SnackbarHostState() }
-        tab.content(PaddingValues(), snackbarHostState)
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    title = { Text(text = "Feed") },
+                    navigationIcon = {
+                        IconButton(onClick = navigator::pop) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+                                contentDescription = null,
+                            )
+                        }
+                    },
+                    actions = {
+                        IconButton(onClick = feedScreenModel::openAddDialog) {
+                            Icon(
+                                imageVector = Icons.Outlined.Add,
+                                contentDescription = "Add Sources",
+                            )
+                        }
+                    },
+                    modifier = androidx.compose.ui.Modifier.statusBarsPadding(),
+                )
+            },
+        ) { innerPadding ->
+            tab.content(innerPadding, snackbarHostState)
+        }
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 private object MoreMigrateScreen : Screen {
     @Composable
     override fun Content() {
+        val navigator = LocalNavigator.currentOrThrow
         val tab = migrateSourceTab()
         val snackbarHostState = remember { SnackbarHostState() }
-        tab.content(PaddingValues(), snackbarHostState)
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    title = { Text(text = "Migrate") },
+                    navigationIcon = {
+                        IconButton(onClick = navigator::pop) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+                                contentDescription = null,
+                            )
+                        }
+                    },
+                    modifier = androidx.compose.ui.Modifier.statusBarsPadding(),
+                )
+            },
+        ) { innerPadding ->
+            tab.content(innerPadding, snackbarHostState)
+        }
     }
 }
 

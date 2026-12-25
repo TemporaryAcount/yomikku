@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
@@ -58,6 +60,7 @@ import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.components.material.topSmallPaddingValues
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
+import tachiyomi.presentation.core.screens.EmptyScreenAction
 import tachiyomi.presentation.core.screens.LoadingScreen
 import tachiyomi.presentation.core.util.plus
 import kotlin.time.Duration.Companion.seconds
@@ -97,9 +100,9 @@ fun FeedScreen(
             modifier = Modifier.padding(contentPadding),
             actions = if (onClickAdd != null) {
                 persistentListOf(
-                    tachiyomi.presentation.core.screens.EmptyScreenAction(
+                    EmptyScreenAction(
                         stringRes = MR.strings.action_add,
-                        icon = androidx.compose.material.icons.Icons.Outlined.Add,
+                        icon = Icons.Outlined.Add,
                         onClick = onClickAdd,
                     ),
                 )

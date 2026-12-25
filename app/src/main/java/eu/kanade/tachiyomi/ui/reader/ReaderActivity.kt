@@ -70,7 +70,7 @@ import eu.kanade.presentation.reader.ChapterListDialog
 import eu.kanade.presentation.reader.DisplayRefreshHost
 import eu.kanade.presentation.reader.OrientationSelectDialog
 import eu.kanade.presentation.reader.ReaderContentOverlay
-import eu.kanade.presentation.yomikku.YomikkuFloatingReaderCard
+import eu.kanade.presentation.yomikku.YomikkuReaderHud
 import eu.kanade.presentation.reader.ReaderPageActionsDialog
 import eu.kanade.presentation.reader.ReaderPageIndicator
 import eu.kanade.presentation.reader.ReadingModeSelectDialog
@@ -687,21 +687,102 @@ class ReaderActivity : BaseActivity() {
         }
         // SY <--
 
-        YomikkuFloatingReaderCard(
-            visible = state.menuVisible,
-            chapterTitle = state.currentChapter?.chapter?.name,
+        var drawerOpen by remember { mutableStateOf(false) }
+        var layoutModeIndex by remember { mutableStateOf(2) }
+        var screenFitIndex by remember { mutableStateOf(0) }
+        var brightness by remember { mutableStateOf(state.brightnessOverlayValue) }
+        var warmAmberEnabled by remember { mutableStateOf(readerPreferences.colorFilter.get()) }
+        var autoScrollEnabled by remember { mutableStateOf(false) }
+        var autoScrollSpeed by remember { mutableStateOf(1.5f) }
+
+        LaunchedEffect(state.menuVisible) {
+            if (!state.menuVisible) {
+                drawerOpen = false
+            }
+        }
+
+        LaunchedEffect(Unit) {
+            androidx.core.view.WindowInsetsControllerCompat(window, window.decorView).apply {
+                systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                hide(androidx.core.view.WindowInsetsCompat.Type.navigationBars())
+            }
+        }
+
+        LaunchedEffect(autoScrollEnabled, autoScrollSpeed, state.currentPage, state.totalPages) {
+            if (!autoScrollEnabled) return@LaunchedEffect
+            while (autoScrollEnabled) {
+                val delayMs = (2400L / autoScrollSpeed.coerceAtLeast(0.5f)).toLong().coerceAtLeast(250L)
+                kotlinx.coroutines.delay(delayMs)
+                if (state.currentPage < state.totalPages) {
+                    moveToPageIndex(state.currentPage)
+                } else {
+                    autoScrollEnabled = false
+                }
+            }
+        }
+
+        val chapterLabel = state.currentChapter?.chapter?.let { ch ->
+            if (ch.chapterNumber >= 0f) {
+                val formatted = if (ch.chapterNumber % 1f == 0f) ch.chapterNumber.toInt().toString() else ch.chapterNumber.toString()
+                "Ch. $formatted"
+            } else {
+                ch.name
+            }
+        } ?: "Ch."
+
+        YomikkuReaderHud(
+            pillVisible = state.menuVisible,
+            drawerOpen = drawerOpen,
+            mangaTitle = state.manga?.title,
+            chapterLabel = chapterLabel,
             currentPage = state.currentPage,
             totalPages = state.totalPages,
-            onPageIndexChange = {
-                isScrollingThroughPages = true
-                moveToPageIndex(it)
-            },
             enabledPrevious = state.viewerChapters?.prevChapter != null,
-            onPreviousChapter = ::loadPreviousChapter,
             enabledNext = state.viewerChapters?.nextChapter != null,
+            layoutModeIndex = layoutModeIndex,
+            screenFitIndex = screenFitIndex,
+            brightness = brightness,
+            warmAmberEnabled = warmAmberEnabled,
+            autoScrollEnabled = autoScrollEnabled,
+            autoScrollSpeed = autoScrollSpeed,
+            onOpenDrawer = { drawerOpen = true },
+            onDismissAll = {
+                drawerOpen = false
+                setMenuVisibility(false)
+            },
+            onExit = onBackPressedDispatcher::onBackPressed,
+            onPreviousChapter = ::loadPreviousChapter,
             onNextChapter = ::loadNextChapter,
-            onClickSettings = viewModel::openSettingsDialog,
-            onDismiss = { setMenuVisibility(false) },
+            onOpenChapterList = viewModel::openChapterListDialog,
+            onSelectLayoutMode = { index ->
+                layoutModeIndex = index
+                val mode = when (index) {
+                    0 -> ReadingMode.RIGHT_TO_LEFT
+                    1 -> ReadingMode.LEFT_TO_RIGHT
+                    2 -> ReadingMode.WEBTOON
+                    else -> ReadingMode.RIGHT_TO_LEFT
+                }
+                viewModel.setMangaReadingMode(mode)
+            },
+            onSelectScreenFit = { index ->
+                screenFitIndex = index
+                readerPreferences.cropBorders.set(index == 2)
+                readerPreferences.cropBordersWebtoon.set(index == 2)
+            },
+            onBrightnessChange = { value ->
+                brightness = value
+                readerPreferences.customBrightness.set(true)
+                readerPreferences.customBrightnessValue.set(value)
+            },
+            onToggleWarmAmber = { enabled ->
+                warmAmberEnabled = enabled
+                readerPreferences.colorFilter.set(enabled)
+                if (enabled) {
+                    readerPreferences.colorFilterValue.set(0x33FF9800)
+                }
+            },
+            onAutoScrollSpeedChange = { speed -> autoScrollSpeed = speed },
+            onToggleAutoScroll = { autoScrollEnabled = !autoScrollEnabled },
         )
     }
 
