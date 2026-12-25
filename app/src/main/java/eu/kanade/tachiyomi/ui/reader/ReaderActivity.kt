@@ -539,6 +539,8 @@ class ReaderActivity : BaseActivity() {
         updateDiscordRPC(exitingReader = true)
         // <-- AM (DISCORD)
 
+        eu.kanade.presentation.yomikku.YomikkuSyncManager.scheduleDebouncedPush(this)
+
         super.onPause()
     }
 
@@ -579,6 +581,7 @@ class ReaderActivity : BaseActivity() {
      */
     override fun finish() {
         viewModel.onActivityFinish()
+        eu.kanade.presentation.yomikku.YomikkuSyncManager.scheduleDebouncedPush(this)
         super.finish()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             overrideActivityTransition(

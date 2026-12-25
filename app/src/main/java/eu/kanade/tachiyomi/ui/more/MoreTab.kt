@@ -163,8 +163,9 @@ data object MoreTab : Tab {
                         } else {
                             Toast.makeText(
                                 context,
-                                "Yomikku is up to date (v${eu.kanade.tachiyomi.BuildConfig.VERSION_NAME})",
-                                Toast.LENGTH_SHORT,
+                                YomikkuGitHubUpdater.lastCheckMessage
+                                    ?: "Up to date — Local: ${eu.kanade.tachiyomi.BuildConfig.VERSION_NAME} (${eu.kanade.tachiyomi.BuildConfig.VERSION_CODE})",
+                                Toast.LENGTH_LONG,
                             ).show()
                         }
                     }

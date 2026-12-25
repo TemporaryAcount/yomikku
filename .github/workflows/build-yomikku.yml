@@ -33,7 +33,11 @@ jobs:
         run: |
           COMMIT_COUNT=$(git rev-list --count HEAD)
           TAG="yomikku-r${COMMIT_COUNT}"
+          VERSION_NAME=$(grep -m1 'versionName =' app/build.gradle.kts | sed -E 's/.*"([^"]+)".*/\1/')
+          VERSION_CODE=$(grep -m1 'versionCode =' app/build.gradle.kts | sed -E 's/.*= *([0-9]+).*/\1/')
           echo "TAG_NAME=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "VERSION_NAME=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
+          echo "VERSION_CODE=${VERSION_CODE}" >> "$GITHUB_OUTPUT"
 
       - name: Build Release APK
         run: ./gradlew assembleRelease -Penable-updater
@@ -68,3 +72,23 @@ jobs:
           prerelease: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Generate Cloudflare Pages version.json
+        run: |
+          mkdir -p cf-updates
+          APK_URL="https://github.com/${{ github.repository }}/releases/download/${{ steps.version.outputs.TAG_NAME }}/Yomikku-${{ steps.version.outputs.TAG_NAME }}.apk"
+          cat <<EOF > cf-updates/version.json
+          {
+            "versionName": "${{ steps.version.outputs.VERSION_NAME }}",
+            "versionCode": ${{ steps.version.outputs.VERSION_CODE }},
+            "tag": "${{ steps.version.outputs.TAG_NAME }}",
+            "apkUrl": "${APK_URL}",
+            "releaseNotes": "Automated build from TemporaryAcount/yomikku (${{ steps.version.outputs.TAG_NAME }})."
+          }
+          EOF
+
+      - name: Deploy to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler pages deploy cf-updates --project-name=yomikku-updates --branch=main

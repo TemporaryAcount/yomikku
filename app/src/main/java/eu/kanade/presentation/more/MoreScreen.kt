@@ -44,6 +44,19 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import eu.kanade.presentation.yomikku.YomikkuSyncManager
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -363,6 +376,117 @@ fun MoreScreen(
                             }
                         }
                     }
+                }
+            }
+            item {
+                val context = LocalContext.current
+                val syncScope = rememberCoroutineScope()
+                LaunchedEffect(Unit) { YomikkuSyncManager.ensureInitialized(context) }
+                val syncState by YomikkuSyncManager.state.collectAsState()
+                var showSyncDialog by remember { mutableStateOf(false) }
+                var pinInput by remember { mutableStateOf("") }
+
+                val lastSyncLabel = remember(syncState.lastSyncedMs) {
+                    if (syncState.lastSyncedMs <= 0L) {
+                        "Never"
+                    } else {
+                        java.text.DateFormat.getDateTimeInstance(
+                            java.text.DateFormat.SHORT,
+                            java.text.DateFormat.SHORT,
+                        ).format(java.util.Date(syncState.lastSyncedMs))
+                    }
+                }
+
+                TextPreferenceWidget(
+                    title = "Cross-Device Sync",
+                    subtitle = if (syncState.isPaired) {
+                        "Paired (PIN: ${syncState.pin}) • Last synced: $lastSyncLabel"
+                    } else {
+                        "Not paired • Tap to Create or Join a Sync PIN"
+                    },
+                    icon = Icons.Outlined.CloudOff,
+                    onPreferenceClick = {
+                        pinInput = syncState.pin ?: ""
+                        showSyncDialog = true
+                    },
+                )
+
+                if (syncState.isPaired) {
+                    TextPreferenceWidget(
+                        title = if (syncState.isSyncing) "Syncing..." else "Sync Now",
+                        subtitle = syncState.lastError ?: "Last synced: $lastSyncLabel",
+                        icon = Icons.Outlined.SystemUpdate,
+                        onPreferenceClick = {
+                            if (!syncState.isSyncing) {
+                                syncScope.launch { YomikkuSyncManager.syncNow(context, silent = false) }
+                            }
+                        },
+                    )
+                }
+
+                if (showSyncDialog) {
+                    AlertDialog(
+                        onDismissRequest = { showSyncDialog = false },
+                        title = { Text("Cross-Device PIN Sync") },
+                        text = {
+                            androidx.compose.foundation.layout.Column(
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Text(
+                                    if (syncState.isPaired) {
+                                        "Paired with PIN: ${syncState.pin}\nLast synced: $lastSyncLabel"
+                                    } else {
+                                        "Create a new Sync PIN or enter an existing PIN from another device."
+                                    },
+                                )
+                                OutlinedTextField(
+                                    value = pinInput,
+                                    onValueChange = { pinInput = it.uppercase() },
+                                    label = { Text("Sync PIN") },
+                                    singleLine = true,
+                                )
+                            }
+                        },
+                        confirmButton = {
+                            TextButton(
+                                onClick = {
+                                    if (pinInput.isNotBlank()) {
+                                        YomikkuSyncManager.joinPin(context, pinInput)
+                                        syncScope.launch { YomikkuSyncManager.syncNow(context, silent = false) }
+                                    }
+                                    showSyncDialog = false
+                                },
+                            ) {
+                                Text("Join PIN")
+                            }
+                        },
+                        dismissButton = {
+                            Row {
+                                if (syncState.isPaired) {
+                                    TextButton(
+                                        onClick = {
+                                            YomikkuSyncManager.unpair(context)
+                                            showSyncDialog = false
+                                        },
+                                    ) {
+                                        Text("Unpair")
+                                    }
+                                } else {
+                                    TextButton(
+                                        onClick = {
+                                            val newPin = YomikkuSyncManager.createPin(context)
+                                            pinInput = newPin
+                                        },
+                                    ) {
+                                        Text("Create PIN")
+                                    }
+                                }
+                                TextButton(onClick = { showSyncDialog = false }) {
+                                    Text("Close")
+                                }
+                            }
+                        },
+                    )
                 }
             }
             item {

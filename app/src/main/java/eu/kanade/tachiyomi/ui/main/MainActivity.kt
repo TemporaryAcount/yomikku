@@ -227,6 +227,7 @@ class MainActivity : BaseActivity() {
                 logcat(LogPriority.ERROR, e) { "Failed to pre-seed Keiyoushi extension repo" }
             }
             YomikkuGitHubUpdater.checkForUpdates(this@MainActivity, force = false)
+            eu.kanade.presentation.yomikku.YomikkuSyncManager.syncNow(this@MainActivity, silent = true)
         }
 
         val didMigration = if (isLaunch) {

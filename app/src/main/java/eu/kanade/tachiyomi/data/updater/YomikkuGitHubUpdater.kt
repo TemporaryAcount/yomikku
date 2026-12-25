@@ -36,14 +36,17 @@ sealed class YomikkuUpdateState {
 }
 
 object YomikkuGitHubUpdater {
-    private const val RELEASES_URL =
-        "https://api.github.com/repos/TemporaryAcount/yomikku/releases/latest"
+    private const val VERSION_JSON_URL = "https://yomikku-updates.pages.dev/version.json"
     private const val PREF_NAME = "yomikku_updater"
     private const val KEY_LAST_CHECK = "last_check_ms"
     private const val CHECK_INTERVAL_MS = 6L * 60L * 60L * 1000L // 6 hours
 
     private val _state = MutableStateFlow<YomikkuUpdateState>(YomikkuUpdateState.Idle)
     val state: StateFlow<YomikkuUpdateState> = _state.asStateFlow()
+
+    @Volatile
+    var lastCheckMessage: String? = null
+        private set
 
     private val httpClient = OkHttpClient()
 
@@ -60,48 +63,59 @@ object YomikkuGitHubUpdater {
 
         try {
             val request = Request.Builder()
-                .url(RELEASES_URL)
-                .header("Accept", "application/vnd.github+json")
+                .url("$VERSION_JSON_URL?t=$now")
+                .header("Accept", "application/json")
                 .build()
 
             httpClient.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) return@withContext null
+                if (!response.isSuccessful) {
+                    val msg = "Update check failed: HTTP ${response.code} ${response.message}".trim()
+                    lastCheckMessage = msg
+                    if (force) _state.value = YomikkuUpdateState.Error(msg)
+                    return@withContext null
+                }
                 val bodyStr = response.body.string()
                 val json = JSONObject(bodyStr)
-                val tagName = json.optString("tag_name").trim()
-                val notes = json.optString("body").trim()
-                val assets = json.optJSONArray("assets") ?: return@withContext null
+                val remoteVersion = json.optString("versionName").trim().removePrefix("v").removePrefix("V")
+                val remoteVersionCode = json.optInt("versionCode", 0)
+                val tagName = json.optString("tag").trim().ifBlank { "v$remoteVersion" }
+                val apkUrl = json.optString("apkUrl").trim()
+                val notes = json.optString("releaseNotes").trim()
 
-                var apkUrl: String? = null
-                var apkSize = 0L
-                for (i in 0 until assets.length()) {
-                    val asset = assets.optJSONObject(i) ?: continue
-                    val name = asset.optString("name")
-                    if (name.endsWith(".apk", ignoreCase = true)) {
-                        apkUrl = asset.optString("browser_download_url")
-                        apkSize = asset.optLong("size", 0L)
-                        break
-                    }
+                if (apkUrl.isBlank() || remoteVersion.isBlank()) {
+                    val msg = "Update check failed: Invalid version.json payload"
+                    lastCheckMessage = msg
+                    if (force) _state.value = YomikkuUpdateState.Error(msg)
+                    return@withContext null
                 }
 
-                if (apkUrl.isNullOrBlank() || tagName.isBlank()) return@withContext null
-
-                val remoteVersion = tagName.removePrefix("v").removePrefix("V")
                 val localVersion = BuildConfig.VERSION_NAME.removePrefix("v").removePrefix("V")
-                if (compareSemver(remoteVersion, localVersion) > 0) {
+                val isNewer = if (remoteVersionCode > 0) {
+                    remoteVersionCode > BuildConfig.VERSION_CODE
+                } else {
+                    compareSemver(remoteVersion, localVersion) > 0
+                }
+
+                if (isNewer) {
+                    lastCheckMessage = "Update available: $remoteVersion ($remoteVersionCode)"
                     val release = YomikkuRelease(
                         version = remoteVersion,
                         tagName = tagName,
                         notes = notes.ifBlank { "Bug fixes and improvements." },
                         apkUrl = apkUrl,
-                        apkSizeBytes = apkSize,
+                        apkSizeBytes = 0L,
                     )
                     _state.value = YomikkuUpdateState.Available(release)
                     return@withContext release
+                } else {
+                    lastCheckMessage =
+                        "Up to date — Local: $localVersion (${BuildConfig.VERSION_CODE}) | Remote: $remoteVersion ($remoteVersionCode)"
                 }
             }
-        } catch (_: Throwable) {
-            // Fail silently offline or on rate limits
+        } catch (e: Throwable) {
+            val msg = "Update check failed: ${e::class.java.simpleName}: ${e.message ?: "Unknown error"}"
+            lastCheckMessage = msg
+            if (force) _state.value = YomikkuUpdateState.Error(msg)
         }
         null
     }
