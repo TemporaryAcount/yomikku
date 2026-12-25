@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.more.settings.widget.SwitchPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
+import eu.kanade.tachiyomi.BuildConfig
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.ui.more.DownloadQueueState
 import eu.kanade.tachiyomi.util.system.openInBrowser
@@ -283,7 +284,7 @@ fun MoreScreen(
             item {
                 TextPreferenceWidget(
                     title = "Check for updates",
-                    subtitle = "GitHub Releases",
+                    subtitle = "v${BuildConfig.VERSION_NAME} • GitHub Releases",
                     icon = Icons.Outlined.SystemUpdate,
                     onPreferenceClick = onClickCheckUpdates,
                 )
